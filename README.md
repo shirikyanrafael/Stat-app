@@ -8,7 +8,7 @@ Trucs à faire ?
 -métrique qualité;
 
 
-# Librairies à installer
+# Commandes à effectuer au début
 
 pip install -U openai-whisper
 
