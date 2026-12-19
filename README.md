@@ -7,3 +7,11 @@ Trucs à faire ?
 
 -métrique qualité;
 
+
+# Librairies à installer
+
+pip install -U openai-whisper
+
+pip install setuptools-rust
+
+sudo apt update && sudo apt install ffmpeg                      #Le système est Debian, ffmpeg est destiné au traitement de fichier audios
