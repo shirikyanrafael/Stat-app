@@ -1,0 +1,80 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{ {images/} }
+% \setlength{\textwidth}{390pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\setlength{\headheight}{34.5pt}
+
+\usepackage{lipsum}
+
+\newcommand{\exedout}{%
+  \rule{0.8\textwidth}{0.5\textwidth}%
+}
+
+\makeatletter
+\newcommand{\thickhline}{%
+    \noalign {\ifnum 0=`}\fi \hrule height 1pt
+    \futurelet \reserved@a \@xhline
+}
+\newcolumntype{"}{@{\hskip\tabcolsep\vrule width 1pt\hskip\tabcolsep}}
+\makeatother
+
+% \usepackage{showframe}
+
+\title{Stat'app - Dictée vocale en \LaTeX}
+\author{Shirikyan Rafaël, Souffir Niels, Samuel, Giorgi (mettez vos noms de famille)}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+% \begin{abstract}
+
+% \end{abstract}
+
+
+\newpage
+\tableofcontents
+\thispagestyle{plain}
+\setcounter{page}{1}
+
+
+\newpage
+\section{Introduction}
+    Dans la communauté scientifique, il est d’usage d’écrire ses documents en LaTeX. La complexité apparente au premier regard est largement 
+compensée par la versatilité de cet outil pour écrire des formules mathématiques ou utiliser des symboles propres à un domaine scientifique niche. \\
+
+Grâce aux avancées dans le domaine des LLM, aujourd’hui on sait qu’on pourrait mettre à disposition une reconnaissance vocale pour la 
+transcription vocale et un deuxième qui interprète le texte et formalise les expressions verbales en code LaTeX. En effet, les deux technologies 
+sont assez développées pour qu’on ait eu des premiers résultats prometteurs. Même si techniquement on peut déjà enregistrer notre voix et demander 
+à un LLM commercial d’en extraire le code correspondant, cette approche n’est pas encore viable à cause de son inexactitude. \textbf{Notre but ultime est de 
+présenter un outil qui se trompe aussi rarement que possible.}\\
+
+Avant d’arriver à un résultat final poli, il y a du travail à faire sur quelques points. En premier lieu, il faut calibrer les LLM choisis à la tâche 
+qu’on leur donne. De par leur nature probabiliste, ces derniers sont susceptibles de commettre des erreurs, donc le but du calibrage est de d’améliorer 
+l’exactitude de la transcription qu’on pourrait faire sans adaptation. Naturellement, il nous faut une métrique pour juger les améliorations apportées 
+par le calibrage: nous nous reposerons sur des tests unitaires et de l’historique Git pour visualiser la performance de la transcription au fil du 
+travail. La nature technique de ce projet a exigé de nous une étude individuelle d’un même ensemble de résultats et démarches théoriques. Cette étude 
+a donc constitué le travail qu’on a fourni jusqu’à présent.\\
+
+
+\newpage
+\begin{thebibliography}{9}
+\bibitem{Whisper}
+\texttt{https://openai.com/fr-FR/index/whisper/}
+
+\bibitem{Documentation transformers}
+\texttt{https://datascientest.com/transformer-models-tout-savoir}
+
+\end{thebibliography}
+
+\end{document}
