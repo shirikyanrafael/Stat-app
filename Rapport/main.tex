@@ -1,0 +1,303 @@
+
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\graphicspath{{images/}}
+
+\usepackage{indentfirst}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{5pt}
+
+\setlist[itemize]{
+    leftmargin=*,
+    itemsep=4pt,
+    topsep=4pt
+}
+
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\captionsetup{font=small,skip=6pt}
+
+\linespread{1.05}
+
+\begin{document}
+
+\begin{center}
+    {\small ENSAE Paris -- Projet de statistique appliquée 2026-2027}\\[4pt]
+    {\Large\bfseries Dictée vocale de code \LaTeX}\\[4pt]
+    Rafaël Shirikyan, Niels Souffir, Samuel Placek, Giorgi Kupradze\\
+\end{center}
+
+\section{Contexte et problématique}
+
+Dans la communauté scientifique, \LaTeX{} constitue un outil 
+de référence pour la rédaction de documents, notamment grâce 
+à sa capacité à représenter des expressions mathématiques 
+complexes. Toutefois, la saisie manuelle de ces expressions 
+peut être fastidieuse et nécessite la maîtrise d'une syntaxe 
+spécifique.
+
+Les avancées récentes en reconnaissance vocale et en traitement 
+automatique du langage naturel permettent d'envisager une 
+alternative à cette saisie manuelle. Notre projet consiste à 
+développer une chaîne de traitement capable de convertir une 
+expression mathématique dictée oralement en code \LaTeX.
+
+Cette chaîne repose sur deux composantes complémentaires :
+un modèle de reconnaissance vocale (\textit{Speech-to-Text},
+STT) et un grand modèle de langage (\textit{Large Language
+Model}, LLM).
+
+\[
+\underbrace{\text{Audio}
+\xrightarrow{\text{STT}}\text{Texte}}_{\text{Reconnaissance vocale}}
+\xrightarrow{\text{LLM}}
+\underbrace{\text{Code \LaTeX}}_{\text{Sortie finale}}
+\]
+
+Notre problématique est donc la suivante : 
+\textbf{comment construire et adapter une chaîne de transcription 
+vocale en \LaTeX{} afin de minimiser les erreurs de transcription 
+et de conversion, tout en étudiant les avantages et les contraintes 
+d'une utilisation en temps réel ?}
+
+Nous chercherons à évaluer les performances de chaque composante 
+individuellement, puis celles de la chaîne complète, en tenant 
+compte de la propagation des erreurs entre les deux modèles.
+
+Notre démarche est essentiellement algorithmique : les données
+constituent un support pour l'entraînement, la comparaison et
+l'évaluation des modèles, plutôt que l'objet d'étude en lui-même.
+
+\section{Revue de littérature et fondements théoriques}
+
+Notre étude bibliographique porte principalement sur les
+architectures de réseaux de neurones utilisées en reconnaissance
+vocale et en traitement du langage naturel \cite{koch,mlp,rnn}.
+
+\textbf{Les réseaux de neurones.}
+Il s'agit d'un modèle de \textit{machine learning}
+composé d'une couche d'entrée, d'un ensemble de couches
+intermédiaires et d'une couche de sortie. L'objectif est de
+prédire la sortie uniquement à partir de l'entrée. Pour ce
+faire, on dispose au préalable d'un ensemble d'observations
+constituées d'entrées et des sorties associées.
+
+\textbf{Les perceptrons multicouches}
+(\textit{Multilayer Perceptron} -- MLP).
+Il s'agit d'une catégorie de réseaux de neurones.
+Pour définir un MLP, il faut préciser un nombre de neurones
+d'entrée $k$ et de sortie $p$, un nombre de couches cachées
+$n$, un nombre de neurones par couche cachée $m$, une fonction
+d'activation $\varphi$ et une fonction d'activation finale
+$\varphi_{\mathrm{out}}$.
+
+Le vecteur d'entrée est noté $\mathbf{x}$, la couche cachée
+$j$ est représentée par le vecteur $\mathbf{h}^{(j)}$,
+et la sortie prédite est notée $\widehat{\mathbf{y}}$.
+Le but du MLP est de déterminer les matrices de poids
+$W^{(0)}, \ldots, W^{(n)}$ de sorte que la sortie prédite
+$\widehat{\mathbf{y}}$ soit la plus proche possible
+du véritable résultat $\mathbf{y}$ attendu, sachant que :
+
+\begin{align*}
+\forall i \in \{1,\ldots,m\},\quad
+&h_i^{(1)} = \varphi\left(
+\sum_{j=1}^{k} w_{ij}^{(0)} x_j
+\right), \\[4pt]
+\forall i \in \{1,\ldots,m\},\
+\forall \ell \in \{2,\ldots,n\},\quad
+&h_i^{(\ell)} = \varphi\left(
+\sum_{j=1}^{m} w_{ij}^{(\ell-1)} h_j^{(\ell-1)}
+\right), \\[4pt]
+\forall i \in \{1,\ldots,p\},\quad
+&\hat{y}_i = \varphi_{\mathrm{out}}\left(
+\sum_{j=1}^{m} w_{ij}^{(n)} h_j^{(n)}
+\right).
+\end{align*}
+
+Un exemple d'architecture MLP est présenté en annexe
+\ref{ann:mlp} (figure~\ref{fig:mlp}).
+
+\textbf{Les réseaux de neurones récurrents}
+(\textit{Recurrent Neural Network} -- RNN).
+Il s'agit d'une autre catégorie de réseaux de neurones,
+qui prennent en compte les entrées précédentes.
+Ces réseaux sont particulièrement utiles pour traiter
+du texte, comme dans notre cas : la façon dont un mot
+est traité dépend alors des mots qui le précèdent
+dans une phrase.
+
+\textbf{Prolongements : LSTM, attention et Transformers.}
+Notre étude bibliographique s'étend aux
+architectures LSTM, qui facilitent l'apprentissage de
+dépendances à long terme et atténuent le problème de
+disparition du gradient, ainsi qu'aux mécanismes
+d'attention, qui permettent de pondérer les éléments
+d'une séquence selon leur pertinence. Ces derniers
+constituent le fondement des Transformers
+\cite{transformers}, architectures utilisées dans
+de nombreux modèles de reconnaissance vocale et de
+génération de texte.
+
+\section{Travaux réalisés}
+
+Conformément aux recommandations de notre encadrant, cette 
+première phase du projet a principalement été consacrée à 
+l'appropriation des fondements théoriques nécessaires à la 
+compréhension des modèles étudiés.
+
+Les quatre membres du groupe travaillent sur un ensemble 
+commun de ressources bibliographiques, couvrant la régression 
+logistique, les réseaux de neurones, la rétropropagation, 
+les RNN, les LSTM et les Transformers. L'objectif est de 
+comprendre les limites de chaque architecture et les 
+améliorations apportées par les suivantes.
+
+Nous avons identifié plusieurs modèles candidats
+pour la reconnaissance vocale (Whisper \cite{whisper},
+Voxtral et QwenASR)), ainsi que deux sources de données : LibriVox \cite{librivox} 
+pour la transcription audio et MathBridge \cite{mathbridge} 
+pour la conversion d'expressions mathématiques en \LaTeX.
+
+
+\section{Méthodologie et travaux envisagés}
+
+\textbf{Décembre -- janvier : premières expérimentations et données.}
+Nous réaliserons des implémentations élémentaires de réseaux 
+de neurones avec PyTorch sur le SSP Cloud, afin de mieux 
+comprendre leur entraînement. Une première transcription 
+audio sera également réalisée à partir d'un modèle pré-entraîné. 
+Le code sera versionné avec Git pour assurer la reproductibilité 
+des expérimentations.
+
+Nous constituerons ensuite les jeux de données nécessaires 
+à l'entraînement et à l'évaluation des deux composantes :
+
+\begin{itemize}
+    \item \textbf{Audio vers texte :} enregistrements issus de 
+    LibriVox, associés à leurs transcriptions de référence. 
+    Nous étudierons notamment la distribution des durées, 
+    des langues et des locuteurs.
+
+    \item \textbf{Texte vers \LaTeX :} expressions mathématiques 
+    issues de MathBridge, complétées par un corpus francophone. 
+    Les expressions seront regroupées par niveau de complexité : 
+    opérations élémentaires, fractions, puissances, indices, 
+    sommes et intégrales.
+\end{itemize}
+
+\textbf{Février -- mars : comparaison et sélection des modèles.}
+Le groupe sera divisé en deux binômes, chacun chargé d'une 
+composante de la chaîne. Les modèles STT seront comparés 
+sur un même jeu de test à l'aide du \textit{Word Error Rate} :
+
+\[
+\mathrm{WER}=\frac{S+D+I}{N},
+\]
+
+où $S$, $D$ et $I$ désignent respectivement les nombres de 
+substitutions, de suppressions et d'insertions de mots, et 
+$N$ le nombre de mots de la transcription de référence.
+
+Nous comparerons également le mode asynchrone, qui traite 
+l'enregistrement dans son intégralité, au mode streaming, 
+qui produit progressivement la transcription, notamment 
+en matière de précision et de latence.
+
+Pour la conversion texte vers \LaTeX, nous définirons une 
+métrique adaptée, fondée par exemple sur la correspondance 
+exacte du code ou sur l'équivalence des expressions 
+mathématiques obtenues.
+
+\textbf{Mars -- avril : adaptation et intégration.}
+Les modèles retenus seront adaptés par \textit{fine-tuning} 
+au vocabulaire mathématique et à la langue française. 
+Des tests d'ablation permettront d'étudier l'influence 
+des différents choix méthodologiques. Les deux composantes 
+seront ensuite assemblées et évaluées de bout en bout sur 
+des enregistrements d'expressions mathématiques, afin 
+d'analyser notamment la propagation des erreurs.
+
+\textbf{Fin avril -- mai : finalisation.}
+Nous procéderons aux derniers ajustements, à la rédaction 
+du mémoire et de la note de synthèse, ainsi qu'à la 
+préparation de la soutenance.
+
+
+\clearpage
+\appendix
+
+\refstepcounter{section}
+\section*{Annexe A -- Illustration d'un perceptron multicouche}
+\label{ann:mlp}
+
+
+\begin{center}
+    \includegraphics[width=0.75\linewidth]{Image_MLP.png}
+    \captionof{figure}{Exemple de MLP
+    ($k=5$, $n=2$, $m=7$, $p=1$).}
+    \label{fig:mlp}
+\end{center}
+
+
+% ANNEXE B : BIBLIOGRAPHIE
+
+\clearpage
+
+\begingroup
+\renewcommand{\refname}{Annexe B -- Références bibliographiques}
+
+\begin{thebibliography}{9}
+
+\setlength{\itemsep}{10pt}
+\setlength{\parskip}{3pt}
+
+\bibitem{koch}
+O. Koch, R. Verronneau,
+\textit{Deep Learning: Unpacking Transformers, LLMs and
+Image Generation}, supports de cours, ENSAE Paris.
+
+\bibitem{mlp}
+G. Peeters,
+\textit{Deep Learning -- Multi Layer Perceptron},
+Télécom Paris, 2022.
+
+\bibitem{rnn}
+G. Peeters,
+\textit{Deep Learning -- Recurrent Neural Network},
+Télécom Paris, 2023.
+
+\bibitem{librivox}
+LibriVox,
+\textit{Free Public Domain Audiobooks}.\\
+\url{https://librivox.org}
+
+\bibitem{mathbridge}
+\textit{MathBridge: A Large Corpus Dataset for Translating
+Spoken Mathematical Expressions into LaTeX Formulas for
+Improved Readability}.
+
+\bibitem{whisper}
+OpenAI, \textit{Whisper}.\\
+\url{https://openai.com/fr-FR/index/whisper/}
+
+\bibitem{transformers}
+DataScientest, \textit{Transformer Models}.\\
+\url{https://datascientest.com/transformer-models-tout-savoir}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
