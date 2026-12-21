@@ -10,15 +10,16 @@
 \usepackage{graphicx}
 \graphicspath{ {images/} }
 % \setlength{\textwidth}{390pt}
+\setlength{\headheight}{34.5pt}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
-\setlength{\headheight}{34.5pt}
 
 \usepackage{lipsum}
 
 \newcommand{\exedout}{%
   \rule{0.8\textwidth}{0.5\textwidth}%
 }
+
 
 \makeatletter
 \newcommand{\thickhline}{%
@@ -28,26 +29,25 @@
 \newcolumntype{"}{@{\hskip\tabcolsep\vrule width 1pt\hskip\tabcolsep}}
 \makeatother
 
+
 % \usepackage{showframe}
 
 \title{Stat'app - Dictée vocale en \LaTeX}
-\author{Shirikyan Rafaël, Souffir Niels, Samuel, Giorgi (mettez vos noms de famille)}
-\date{\today}
+
+\author{Shirikyan Rafaël, Souffir Niels, Samuel, Giorgi (mettez vos nom de famille)}
+\date
 
 \begin{document}
 \maketitle
 \thispagestyle{empty}
-% \begin{abstract}
+\begin{abstract}
 
-% \end{abstract}
-
+\end{abstract}
 
 \newpage
 \tableofcontents
 \thispagestyle{plain}
 \setcounter{page}{1}
-
-
 \newpage
 \section{Introduction}
     Dans la communauté scientifique, il est d’usage d’écrire ses documents en LaTeX. La complexité apparente au premier regard est largement 
@@ -66,6 +66,39 @@ par le calibrage: nous nous reposerons sur des tests unitaires et de l’histori
 travail. La nature technique de ce projet a exigé de nous une étude individuelle d’un même ensemble de résultats et démarches théoriques. Cette étude 
 a donc constitué le travail qu’on a fourni jusqu’à présent.\\
 
+\section{Outils techniques}
+
+Nous avons commencé à nous intéresser à certains "outils" que nous allons devoir manipuler lors de notre projet.
+
+\begin{itemize}
+    \item \textbf{Les Réseaux de Neurones}: C'est un modèle de \textit{machine learning}, composée d'une entrée, d'un ensemble de "couches", et d'une sortie. L'objectif est de prédire la sortie uniquement grâce à l'entrée. Pour ce faire, on dispose au préalable d'un ensemble d'observations (des entrées et les sorties associées). 
+    
+    \item \textbf{Les Perceptron Multicouches} (Multilayer Perceptron - MLP): C'est une catégorie de réseaux de neurones. Pour avoir un MLP, il faut préciser une quantité de neurones d'entrées $k$ et de sorties $p$, un nombre de couches $n$, un nombre de nœuds par couche $m$, une fonction d'activation $\phi$ et une fonction d'activation finale $\phi_{out}$. 
+
+\begin{figure}[htbp] 
+  \centering 
+  \includegraphics[width=0.7\linewidth]{images/Image_MLP.png} 
+  \caption{Schéma d'un MLP simple ($k = 5$, $n = 2$, $m = 7$ et $p=1$)}
+  \label{fig:mon_image}
+\end{figure}
+
+    Le vecteur d'entrée est $\mathbf{x}$, la sous-couche $j$ est représentée par le vecteur $\mathbf{h}^{(j)}$, et la sortie est $\mathbf{\hat{y}}$. Le but du MLP est de déterminer les matrices $\mathbf{w^{(0)}},..., \mathbf{w^{(n)}}$ de sorte que la sortie prédite $\mathbf{\hat{y}}$ soit "le plus proche possible" du véritable résultat $\mathbf{y}$ attendu, sachant que:
+
+    \begin{align*}
+    \forall i \in \{1, ..., m\},\quad &h_i^{(1)} = \varphi\left(
+    \sum_{j=1}^{k} w_{ij}^{(0)} x_j
+    \right) \\
+    \forall i \in \{1, ..., m\} \, \forall l \in \{2, ..., n\},\quad &h_i^{(l)} = \varphi\left(
+    \sum_{j=1}^{m} w_{ij}^{(l-1)} h_j^{(l-1)}
+    \right) \\
+    \forall i \in \{1, ..., p\}, \quad &\hat{y}_{i} = \varphi_{\text{out}}\left(
+    \sum_{j=1}^{m} w_{ij}^{(n)} h_j^{(n)}
+    \right) 
+    \end{align*}
+
+
+    \item \textbf{Les Réseaux de Neurones Récurrents} (Recurrent Neural Network - RNN): Une autre catégorie de réseaux de neurones, qui tiennent en compte les entrées précédentes. Utile pour traiter du texte, comme dans notre cas: la façon dont sera traité un mot dépendra alors de là ou il est placé dans une phrase.
+\end{itemize}
 
 \newpage
 \begin{thebibliography}{9}
